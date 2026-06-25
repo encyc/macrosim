@@ -13,6 +13,18 @@ from macrosim.domain.graph import Edge, MacroGraph, Node
 _IDENTITY_RELATION_TYPES = {"accounting_identity"}
 _POLICY_RELATION_TYPES = {"policy_constraint", "policy_response", "policy_target"}
 _PROXY_RELATION_TYPES = {"proxy_indicator"}
+_BEHAVIORAL_RELATION_TYPES = {
+    "asset_market",
+    "consumption",
+    "fiscal_expenditure",
+    "fiscal_revenue",
+    "industry_chain",
+    "liquidity",
+    "policy_operation",
+    "price_adjustment",
+    "price_profit_inventory",
+    "price_transmission",
+}
 
 
 def load_reference_graph(
@@ -55,7 +67,7 @@ def parse_lag_distribution(lag_periods: Any) -> dict[str, float]:
         for period in periods:
             key = _normalize_lag_period(period, unit)
             distribution[key] = distribution.get(key, 0.0) + period_weight
-        return distribution
+        return _round_distribution(distribution)
 
     single_match = re.fullmatch(r"(\d+)\s*([QM]?)", raw_lag)
     if single_match:
@@ -108,13 +120,16 @@ def _edge_from_row(row: pd.Series) -> Edge:
 def _relation_class(relation_type: str, confidence: Confidence) -> RelationClass:
     if confidence == Confidence.LOW:
         return RelationClass.HYPOTHESIS
+    relation_type = relation_type.lower()
     if relation_type in _IDENTITY_RELATION_TYPES:
         return RelationClass.IDENTITY
     if relation_type in _POLICY_RELATION_TYPES:
         return RelationClass.POLICY_RULE
     if relation_type in _PROXY_RELATION_TYPES:
         return RelationClass.PROXY
-    return RelationClass.BEHAVIORAL
+    if relation_type in _BEHAVIORAL_RELATION_TYPES:
+        return RelationClass.BEHAVIORAL
+    return RelationClass.HYPOTHESIS
 
 
 def _parse_confidence(value: Any) -> Confidence:
@@ -135,6 +150,11 @@ def _parse_weight(value: Any) -> float:
     raw_weight = _text(value)
     if not raw_weight:
         return 1.0
+    if raw_weight.endswith("%"):
+        try:
+            return float(raw_weight[:-1]) / 100
+        except ValueError:
+            return 1.0
     try:
         return float(raw_weight)
     except ValueError:
@@ -147,8 +167,19 @@ def _parse_observable(value: Any) -> bool:
 
 def _normalize_lag_period(period: int, unit: str) -> str:
     if unit == "M":
-        period = round(period / 3)
+        period = 0 if period == 0 else (period + 2) // 3
     return f"{period}Q"
+
+
+def _round_distribution(distribution: dict[str, float]) -> dict[str, float]:
+    rounded: dict[str, float] = {}
+    items = list(distribution.items())
+    for index, (key, value) in enumerate(items):
+        if index == len(items) - 1:
+            rounded[key] = round(1.0 - sum(rounded.values()), 10)
+        else:
+            rounded[key] = round(value, 10)
+    return rounded
 
 
 def _optional_text(value: Any) -> str | None:

@@ -1,6 +1,6 @@
 from macrosim.domain.enums import Confidence, RelationClass, Sign
 from macrosim.domain.graph import Edge, MacroGraph, Node
-from macrosim.io.reference_importer import load_reference_graph
+from macrosim.io.reference_importer import load_reference_graph, parse_lag_distribution
 
 
 def test_load_reference_graph_from_mini_fixtures():
@@ -25,6 +25,49 @@ def test_load_reference_graph_from_mini_fixtures():
     assert first_edge.relation_type == "consumption"
     assert first_edge.direction == "source_to_target"
     assert first_edge.extraction_basis == "manual"
+
+
+def test_importer_parses_percentage_weights_and_unknown_relation_types(tmp_path):
+    nodes_csv = tmp_path / "nodes.csv"
+    edges_csv = tmp_path / "edges.csv"
+    nodes_csv.write_text(
+        "\n".join(
+            [
+                "id,name_zh,category,sub_category,node_type,frequency,unit,weight_or_share,source_hint,observable,description,confidence,notes",
+                "source,来源,category,,flow,quarterly,CNY,,,Y,,high,",
+                "target,目标,category,,flow,quarterly,CNY,,,Y,,high,",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    edges_csv.write_text(
+        "\n".join(
+            [
+                "edge_id,source,target,relation_type,channel,sign,direction,lag_periods,weight,formula,frequency,confidence,extraction_basis,note",
+                "E1,source,target,unknown_channel,,positive,source_to_target,0Q,95%,,,high,manual,",
+                "E2,source,target,proxy_indicator,,positive,source_to_target,0Q,5%,,,high,manual,",
+                "E3,source,target,accounting_identity,,positive,source_to_target,0Q,50%,,,high,manual,",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    graph = load_reference_graph(nodes_csv, edges_csv, "percentage_v1")
+
+    assert [edge.strength for edge in graph.edges] == [0.95, 0.05, 0.5]
+    assert graph.edges[0].relation_class == RelationClass.HYPOTHESIS
+    assert graph.edges[1].relation_class == RelationClass.PROXY
+    assert graph.edges[2].relation_class == RelationClass.IDENTITY
+
+
+def test_parse_lag_distribution_converts_month_ranges_to_quarter_buckets():
+    assert parse_lag_distribution("0-3M") == {"0Q": 0.25, "1Q": 0.75}
+    assert parse_lag_distribution("3-12M") == {
+        "1Q": 0.1,
+        "2Q": 0.3,
+        "3Q": 0.3,
+        "4Q": 0.3,
+    }
 
 
 def test_domain_models_accept_core_graph_values():

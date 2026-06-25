@@ -1,0 +1,4 @@
+id,name_zh,category,sub_category,node_type,frequency,unit,weight_or_share,source_hint,observable,description,confidence,notes
+household_income,居民收入,household,income,flow,quarterly,CNY,,,Y,,high,
+household_consumption,居民消费,household,consumption,flow,quarterly,CNY,,,Y,,high,
+enterprise_revenue,企业收入,enterprise,revenue,flow,quarterly,CNY,,,Y,,medium,

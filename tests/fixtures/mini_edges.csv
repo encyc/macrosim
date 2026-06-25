@@ -1,0 +1,3 @@
+edge_id,source,target,relation_type,channel,sign,direction,lag_periods,weight,formula,frequency,confidence,extraction_basis,note
+E1,household_income,household_consumption,consumption,income_to_consumption,positive,source_to_target,0-1Q,0.7,,,high,manual,
+E2,household_consumption,enterprise_revenue,industry_chain,demand_to_revenue,positive,source_to_target,0Q,1.0,,,medium,manual,

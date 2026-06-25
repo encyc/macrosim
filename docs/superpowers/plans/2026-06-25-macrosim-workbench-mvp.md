@@ -1515,7 +1515,7 @@ git commit -m "feat: add streamlit research workbench"
 - Create: `docs/MVP_ACCEPTANCE.md`
 - Modify: `README.md`
 
-- [ ] **Step 1: Create MVP acceptance document**
+- [x] **Step 1: Create MVP acceptance document**
 
 ```markdown
 # MacroSim Workbench MVP Acceptance
@@ -1543,7 +1543,7 @@ The MVP imports the reference macro graph, stores it as a versioned model, runs 
 - Real time series ingestion is outside the MVP.
 ```
 
-- [ ] **Step 2: Add architecture note to README**
+- [x] **Step 2: Add architecture note to README**
 
 Add this section after `建模建议`:
 
@@ -1553,7 +1553,7 @@ Add this section after `建模建议`:
 当前 CSV/YAML/Excel 文件作为导入导出和人工审阅格式保留。MVP 的系统核心会迁移到 Python package、DuckDB 模型仓库、NetworkX 图传播引擎、CLI/API/UI 三个入口，并用 `docs/MVP_ACCEPTANCE.md` 定义验收标准。
 ```
 
-- [ ] **Step 3: Run full verification**
+- [x] **Step 3: Run full verification**
 
 Run:
 
@@ -1572,7 +1572,7 @@ Imported 159 nodes and 208 edges as reference_v1
 
 Expected file: `data/outputs/m2_shock_report.md` exists and contains a Markdown table.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add README.md docs/MVP_ACCEPTANCE.md data/outputs/m2_shock_report.md

@@ -1268,7 +1268,7 @@ git commit -m "feat: add macrosim cli import and simulate commands"
 - Create: `src/macrosim/api.py`
 - Create: `tests/test_api.py`
 
-- [ ] **Step 1: Write API tests**
+- [x] **Step 1: Write API tests**
 
 ```python
 from fastapi.testclient import TestClient
@@ -1310,7 +1310,7 @@ def test_api_graph_summary_and_simulation(tmp_path):
     assert body["responses"]["household_consumption"]["values"] == [3.5, 3.5, 0.0, 0.0]
 ```
 
-- [ ] **Step 2: Run API test to verify it fails**
+- [x] **Step 2: Run API test to verify it fails**
 
 Run:
 
@@ -1320,7 +1320,7 @@ pytest tests/test_api.py -q
 
 Expected: FAIL with missing API module.
 
-- [ ] **Step 3: Implement API**
+- [x] **Step 3: Implement API**
 
 ```python
 from pathlib import Path
@@ -1375,7 +1375,7 @@ def create_app(db_path: str | Path = "data/warehouse/macrosim.duckdb") -> FastAP
 app = create_app()
 ```
 
-- [ ] **Step 4: Run API tests**
+- [x] **Step 4: Run API tests**
 
 Run:
 
@@ -1385,7 +1385,7 @@ pytest tests/test_api.py -q
 
 Expected: PASS.
 
-- [ ] **Step 5: Smoke test API startup**
+- [x] **Step 5: Smoke test API startup**
 
 Run:
 
@@ -1403,7 +1403,7 @@ Expected:
 MacroSim Workbench API
 ```
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/macrosim/api.py tests/test_api.py

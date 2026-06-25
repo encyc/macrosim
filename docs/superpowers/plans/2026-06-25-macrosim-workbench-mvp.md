@@ -81,7 +81,7 @@ Responsibilities:
 - Create: `tests/conftest.py`
 - Modify: `README.md`
 
-- [ ] **Step 1: Create `pyproject.toml`**
+- [x] **Step 1: Create `pyproject.toml`**
 
 ```toml
 [build-system]
@@ -123,7 +123,7 @@ addopts = "-q"
 packages = ["src/macrosim"]
 ```
 
-- [ ] **Step 2: Create package marker**
+- [x] **Step 2: Create package marker**
 
 ```python
 """MacroSim Workbench core package."""
@@ -133,7 +133,7 @@ __all__ = ["__version__"]
 __version__ = "0.1.0"
 ```
 
-- [ ] **Step 3: Create pytest fixture file**
+- [x] **Step 3: Create pytest fixture file**
 
 ```python
 from pathlib import Path
@@ -143,7 +143,7 @@ def fixture_path(name: str) -> Path:
     return Path(__file__).parent / "fixtures" / name
 ```
 
-- [ ] **Step 4: Update `README.md` with developer commands**
+- [x] **Step 4: Update `README.md` with developer commands**
 
 Add this section after the file list:
 
@@ -159,7 +159,7 @@ macrosim import-reference --nodes reference/macro_nodes.csv --edges reference/ma
 ```
 ```
 
-- [ ] **Step 5: Install dependencies**
+- [x] **Step 5: Install dependencies**
 
 Run:
 
@@ -169,7 +169,7 @@ python -m pip install -e ".[dev]"
 
 Expected: command exits with code `0`.
 
-- [ ] **Step 6: Run empty test suite**
+- [x] **Step 6: Run empty test suite**
 
 Run:
 
@@ -179,7 +179,7 @@ pytest
 
 Expected: pytest starts successfully and reports no tests or zero failures.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add pyproject.toml README.md src/macrosim/__init__.py tests/conftest.py

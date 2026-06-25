@@ -49,3 +49,37 @@ def test_propagation_engine_applies_lags_and_path_contributions():
     assert result.responses["revenue"].values == [2.0, 6.0, 0.0, 0.0]
     assert result.events[0].source == "income"
     assert result.events[0].target == "consumption"
+
+from macrosim.reporting.scenario_report import render_markdown_report
+
+
+def test_markdown_report_contains_top_responses():
+    graph = MacroGraph(
+        version="report_v1",
+        nodes={
+            "a": Node(node_id="a", name_zh="变量A", category="test", node_class="flow"),
+            "b": Node(node_id="b", name_zh="变量B", category="test", node_class="flow"),
+        },
+        edges=[
+            Edge(
+                edge_id="ab",
+                source="a",
+                target="b",
+                relation_class=RelationClass.BEHAVIORAL,
+                sign=Sign.POSITIVE,
+                strength=1.0,
+            )
+        ],
+    )
+    scenario = Scenario(
+        scenario_id="s1",
+        name_zh="测试场景",
+        horizon=2,
+        shocks=[Shock(node_id="a", start_period="0Q", path={"0Q": 3.0})],
+    )
+    result = PropagationEngine(graph).run(scenario)
+
+    report = render_markdown_report(graph, scenario, result)
+
+    assert "# 测试场景" in report
+    assert "| 变量B | b | 3.0000 |" in report

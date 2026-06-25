@@ -648,7 +648,7 @@ git commit -m "feat: import reference macro graph"
 - Create: `src/macrosim/storage/duckdb_store.py`
 - Create: `tests/test_duckdb_store.py`
 
-- [ ] **Step 1: Write storage tests**
+- [x] **Step 1: Write storage tests**
 
 ```python
 from macrosim.io.reference_importer import load_reference_graph
@@ -675,7 +675,7 @@ def test_duckdb_store_saves_and_loads_graph(tmp_path):
     assert loaded.edges[0].lag_distribution == {"0Q": 0.5, "1Q": 0.5}
 ```
 
-- [ ] **Step 2: Run storage test to verify it fails**
+- [x] **Step 2: Run storage test to verify it fails**
 
 Run:
 
@@ -685,7 +685,7 @@ pytest tests/test_duckdb_store.py -q
 
 Expected: FAIL with missing store module.
 
-- [ ] **Step 3: Implement DuckDB store**
+- [x] **Step 3: Implement DuckDB store**
 
 ```python
 from pathlib import Path
@@ -769,7 +769,7 @@ class DuckDBStore:
         return MacroGraph(nodes=nodes, edges=edges, version=version)
 ```
 
-- [ ] **Step 4: Export store**
+- [x] **Step 4: Export store**
 
 ```python
 from macrosim.storage.duckdb_store import DuckDBStore
@@ -777,7 +777,7 @@ from macrosim.storage.duckdb_store import DuckDBStore
 __all__ = ["DuckDBStore"]
 ```
 
-- [ ] **Step 5: Run storage tests**
+- [x] **Step 5: Run storage tests**
 
 Run:
 
@@ -787,7 +787,7 @@ pytest tests/test_duckdb_store.py -q
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/macrosim/storage tests/test_duckdb_store.py

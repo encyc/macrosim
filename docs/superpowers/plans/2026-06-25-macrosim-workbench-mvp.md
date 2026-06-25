@@ -198,7 +198,7 @@ If the repository is not under git, record this in the task notes and continue w
 - Create: `src/macrosim/domain/simulation.py`
 - Test: `tests/test_reference_importer.py`
 
-- [ ] **Step 1: Write domain import expectations**
+- [x] **Step 1: Write domain import expectations**
 
 Create the top of `tests/test_reference_importer.py`:
 
@@ -231,7 +231,7 @@ def test_domain_models_accept_core_graph_values():
     assert graph.edges[0].lag_distribution == {"0Q": 0.4, "1Q": 0.6}
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [x] **Step 2: Run test to verify it fails**
 
 Run:
 
@@ -241,7 +241,7 @@ pytest tests/test_reference_importer.py::test_domain_models_accept_core_graph_va
 
 Expected: FAIL with `ModuleNotFoundError` or missing domain classes.
 
-- [ ] **Step 3: Implement enums**
+- [x] **Step 3: Implement enums**
 
 ```python
 from enum import StrEnum
@@ -268,7 +268,7 @@ class RelationClass(StrEnum):
     HYPOTHESIS = "hypothesis"
 ```
 
-- [ ] **Step 4: Implement graph domain models**
+- [x] **Step 4: Implement graph domain models**
 
 ```python
 from pydantic import BaseModel, Field
@@ -319,7 +319,7 @@ class MacroGraph(BaseModel):
         return missing
 ```
 
-- [ ] **Step 5: Implement scenario models**
+- [x] **Step 5: Implement scenario models**
 
 ```python
 from pydantic import BaseModel, Field
@@ -339,7 +339,7 @@ class Scenario(BaseModel):
     shocks: list[Shock] = Field(default_factory=list)
 ```
 
-- [ ] **Step 6: Implement simulation result models**
+- [x] **Step 6: Implement simulation result models**
 
 ```python
 from pydantic import BaseModel, Field
@@ -368,7 +368,7 @@ class SimulationRun(BaseModel):
     events: list[PropagationEvent] = Field(default_factory=list)
 ```
 
-- [ ] **Step 7: Export domain classes**
+- [x] **Step 7: Export domain classes**
 
 ```python
 from macrosim.domain.enums import Confidence, RelationClass, Sign
@@ -391,7 +391,7 @@ __all__ = [
 ]
 ```
 
-- [ ] **Step 8: Run test**
+- [x] **Step 8: Run test**
 
 Run:
 
@@ -401,7 +401,7 @@ pytest tests/test_reference_importer.py::test_domain_models_accept_core_graph_va
 
 Expected: PASS.
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add src/macrosim/domain tests/test_reference_importer.py

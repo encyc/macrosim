@@ -801,7 +801,7 @@ git commit -m "feat: add duckdb model store"
 - Create: `src/macrosim/engine/propagation.py`
 - Create: `tests/test_propagation_engine.py`
 
-- [ ] **Step 1: Write propagation tests**
+- [x] **Step 1: Write propagation tests**
 
 ```python
 from macrosim.domain.enums import Confidence, RelationClass, Sign
@@ -857,7 +857,7 @@ def test_propagation_engine_applies_lags_and_path_contributions():
     assert result.events[0].target == "consumption"
 ```
 
-- [ ] **Step 2: Run propagation test to verify it fails**
+- [x] **Step 2: Run propagation test to verify it fails**
 
 Run:
 
@@ -867,7 +867,7 @@ pytest tests/test_propagation_engine.py -q
 
 Expected: FAIL with missing propagation module.
 
-- [ ] **Step 3: Implement propagation engine**
+- [x] **Step 3: Implement propagation engine**
 
 ```python
 from collections import defaultdict, deque
@@ -958,7 +958,7 @@ class PropagationEngine:
         )
 ```
 
-- [ ] **Step 4: Export engine**
+- [x] **Step 4: Export engine**
 
 ```python
 from macrosim.engine.propagation import PropagationEngine
@@ -966,7 +966,7 @@ from macrosim.engine.propagation import PropagationEngine
 __all__ = ["PropagationEngine"]
 ```
 
-- [ ] **Step 5: Run propagation tests**
+- [x] **Step 5: Run propagation tests**
 
 Run:
 
@@ -976,7 +976,7 @@ pytest tests/test_propagation_engine.py -q
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/macrosim/engine tests/test_propagation_engine.py

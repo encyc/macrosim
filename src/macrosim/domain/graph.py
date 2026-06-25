@@ -30,6 +30,7 @@ class Edge(BaseModel):
     extraction_basis: str | None = None
     sign: Sign
     channel: str | None = None
+    weight_raw: str | None = None
     strength: float = 1.0
     lag_distribution: dict[str, float] = Field(default_factory=lambda: {"0Q": 1.0})
     confidence: Confidence = Confidence.MEDIUM

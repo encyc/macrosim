@@ -98,6 +98,7 @@ def _node_from_row(row: pd.Series) -> Node:
 def _edge_from_row(row: pd.Series) -> Edge:
     relation_type = _text(row.get("relation_type"))
     confidence = _parse_confidence(row.get("confidence"))
+    weight_raw = _optional_text(row.get("weight"))
     return Edge(
         edge_id=_text(row.get("edge_id")),
         source=_text(row.get("source")),
@@ -109,7 +110,8 @@ def _edge_from_row(row: pd.Series) -> Edge:
         extraction_basis=_optional_text(row.get("extraction_basis")),
         sign=_parse_sign(row.get("sign")),
         channel=_optional_text(row.get("channel")),
-        strength=_parse_weight(row.get("weight")),
+        weight_raw=weight_raw,
+        strength=_parse_weight(weight_raw),
         lag_distribution=parse_lag_distribution(row.get("lag_periods")),
         confidence=confidence,
         formula=_optional_text(row.get("formula")),
@@ -154,11 +156,11 @@ def _parse_weight(value: Any) -> float:
         try:
             return float(raw_weight[:-1]) / 100
         except ValueError:
-            return 1.0
+            return 0.0
     try:
         return float(raw_weight)
     except ValueError:
-        return 1.0
+        return 0.0
 
 
 def _parse_observable(value: Any) -> bool:

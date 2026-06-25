@@ -60,6 +60,48 @@ def test_importer_parses_percentage_weights_and_unknown_relation_types(tmp_path)
     assert graph.edges[2].relation_class == RelationClass.IDENTITY
 
 
+def test_importer_preserves_compound_weight_without_strength_fallback(tmp_path):
+    nodes_csv = tmp_path / "nodes.csv"
+    edges_csv = tmp_path / "edges.csv"
+    nodes_csv.write_text(
+        "\n".join(
+            [
+                "id,name_zh,category,sub_category,node_type,frequency,unit,weight_or_share,source_hint,observable,description,confidence,notes",
+                "source,来源,category,,flow,quarterly,CNY,,,Y,,high,",
+                "target,目标,category,,flow,quarterly,CNY,,,Y,,high,",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    edges_csv.write_text(
+        "\n".join(
+            [
+                "edge_id,source,target,relation_type,channel,sign,direction,lag_periods,weight,formula,frequency,confidence,extraction_basis,note",
+                "E1,source,target,industry_chain,,positive,source_to_target,0Q,35.5/53.7%,,,medium,manual,",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    graph = load_reference_graph(nodes_csv, edges_csv, "compound_weight_v1")
+
+    assert graph.edges[0].weight_raw == "35.5/53.7%"
+    assert graph.edges[0].strength == 0.0
+
+
+def test_full_reference_graph_imports_e0136_compound_weight_safely():
+    graph = load_reference_graph(
+        "reference/macro_nodes.csv",
+        "reference/macro_edges.csv",
+        "reference_v1",
+    )
+
+    edge = next(edge for edge in graph.edges if edge.edge_id == "E0136")
+
+    assert edge.weight_raw == "35.5/53.7%"
+    assert edge.strength == 0.0
+
+
 def test_parse_lag_distribution_converts_month_ranges_to_quarter_buckets():
     assert parse_lag_distribution("0-3M") == {"0Q": 0.25, "1Q": 0.75}
     assert parse_lag_distribution("3-12M") == {

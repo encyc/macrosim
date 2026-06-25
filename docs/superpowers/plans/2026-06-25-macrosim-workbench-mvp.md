@@ -1416,7 +1416,7 @@ git commit -m "feat: add macrosim fastapi endpoints"
 - Create: `src/macrosim/workbench_app.py`
 - Modify: `README.md`
 
-- [ ] **Step 1: Create Streamlit app**
+- [x] **Step 1: Create Streamlit app**
 
 ```python
 from pathlib import Path
@@ -1476,7 +1476,7 @@ if st.button("Run simulation", type="primary"):
     st.markdown(render_markdown_report(graph, scenario, result))
 ```
 
-- [ ] **Step 2: Add UI command to README**
+- [x] **Step 2: Add UI command to README**
 
 Add this command to `README.md` under MVP commands:
 
@@ -1484,7 +1484,7 @@ Add this command to `README.md` under MVP commands:
 streamlit run src/macrosim/workbench_app.py
 ```
 
-- [ ] **Step 3: Smoke test Streamlit module imports**
+- [x] **Step 3: Smoke test Streamlit module imports**
 
 Run:
 
@@ -1502,7 +1502,7 @@ Expected:
 True
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/macrosim/workbench_app.py README.md

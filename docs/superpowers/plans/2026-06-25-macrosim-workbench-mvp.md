@@ -990,7 +990,7 @@ git commit -m "feat: add discrete shock propagation engine"
 - Create: `src/macrosim/reporting/scenario_report.py`
 - Modify: `tests/test_propagation_engine.py`
 
-- [ ] **Step 1: Add report test**
+- [x] **Step 1: Add report test**
 
 Append to `tests/test_propagation_engine.py`:
 
@@ -1030,7 +1030,7 @@ def test_markdown_report_contains_top_responses():
     assert "| 变量B | b | 3.0000 |" in report
 ```
 
-- [ ] **Step 2: Run report test to verify it fails**
+- [x] **Step 2: Run report test to verify it fails**
 
 Run:
 
@@ -1040,7 +1040,7 @@ pytest tests/test_propagation_engine.py::test_markdown_report_contains_top_respo
 
 Expected: FAIL with missing reporting module.
 
-- [ ] **Step 3: Implement report renderer**
+- [x] **Step 3: Implement report renderer**
 
 ```python
 from macrosim.domain.graph import MacroGraph
@@ -1082,7 +1082,7 @@ def render_markdown_report(graph: MacroGraph, scenario: Scenario, result: Simula
     return "\n".join(lines) + "\n"
 ```
 
-- [ ] **Step 4: Export reporting function**
+- [x] **Step 4: Export reporting function**
 
 ```python
 from macrosim.reporting.scenario_report import render_markdown_report
@@ -1090,7 +1090,7 @@ from macrosim.reporting.scenario_report import render_markdown_report
 __all__ = ["render_markdown_report"]
 ```
 
-- [ ] **Step 5: Run propagation and report tests**
+- [x] **Step 5: Run propagation and report tests**
 
 Run:
 
@@ -1100,7 +1100,7 @@ pytest tests/test_propagation_engine.py -q
 
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/macrosim/reporting tests/test_propagation_engine.py

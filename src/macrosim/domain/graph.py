@@ -25,6 +25,9 @@ class Edge(BaseModel):
     target: str
     relation_class: RelationClass
     relation_type: str | None = None
+    direction: str | None = None
+    frequency: str | None = None
+    extraction_basis: str | None = None
     sign: Sign
     channel: str | None = None
     strength: float = 1.0

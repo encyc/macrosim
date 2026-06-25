@@ -16,6 +16,16 @@
 - `SIMULATION_ARCHITECTURE.md`：国家宏观系统仿真模型的建模哲学、动态传播图架构和分阶段实施方案。
 - `PRODUCT_RESEARCH_AND_PRO_ARCHITECTURE.md`：同类产品调研、能力对比和专业化系统架构建议。
 
+## MVP 开发命令
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+pytest
+macrosim import-reference --nodes reference/macro_nodes.csv --edges reference/macro_edges.csv --db data/warehouse/macrosim.duckdb
+```
+
 ## 建模建议
 
 第一阶段不要直接上复杂因果模型，先把这套图谱作为“结构约束”：

@@ -41,6 +41,10 @@ streamlit run src/macrosim/workbench_app.py
    - 名义GDP ≈ 实际GDP × GDP平减指数
    - 宏观杠杆率 = 债务总规模 / 名义GDP
 
+## MVP 系统方向
+
+当前 CSV/YAML/Excel 文件作为导入导出和人工审阅格式保留。MVP 的系统核心会迁移到 Python package、DuckDB 模型仓库、NetworkX 图传播引擎、CLI/API/UI 三个入口，并用 `docs/MVP_ACCEPTANCE.md` 定义验收标准。
+
 ## 注意
 
 这版是根据图片进行的人工数字化和经济逻辑补齐。原图线条非常密集，部分边的方向和滞后期需要后续用真实数据校验。

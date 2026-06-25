@@ -7,12 +7,15 @@ class Node(BaseModel):
     node_id: str
     name_zh: str
     category: str
+    sub_category: str | None = None
     node_class: str
     frequency: str | None = None
     unit: str | None = None
     observable: bool = False
+    weight_or_share: str | None = None
     source_hint: str | None = None
     description: str | None = None
+    notes: str | None = None
     confidence: Confidence = Confidence.MEDIUM
 
 
@@ -21,6 +24,7 @@ class Edge(BaseModel):
     source: str
     target: str
     relation_class: RelationClass
+    relation_type: str | None = None
     sign: Sign
     channel: str | None = None
     strength: float = 1.0

@@ -1113,7 +1113,7 @@ git commit -m "feat: add scenario markdown reports"
 - Create: `src/macrosim/cli.py`
 - Create: `tests/test_cli.py`
 
-- [ ] **Step 1: Write CLI test**
+- [x] **Step 1: Write CLI test**
 
 ```python
 from typer.testing import CliRunner
@@ -1164,7 +1164,7 @@ def test_cli_import_and_simulate(tmp_path):
     assert "居民消费" in simulate_result.output
 ```
 
-- [ ] **Step 2: Run CLI test to verify it fails**
+- [x] **Step 2: Run CLI test to verify it fails**
 
 Run:
 
@@ -1174,7 +1174,7 @@ pytest tests/test_cli.py -q
 
 Expected: FAIL with missing CLI module.
 
-- [ ] **Step 3: Implement CLI**
+- [x] **Step 3: Implement CLI**
 
 ```python
 from pathlib import Path
@@ -1227,7 +1227,7 @@ def simulate(
     typer.echo(render_markdown_report(graph, scenario, result))
 ```
 
-- [ ] **Step 4: Run CLI tests**
+- [x] **Step 4: Run CLI tests**
 
 Run:
 
@@ -1237,7 +1237,7 @@ pytest tests/test_cli.py -q
 
 Expected: PASS.
 
-- [ ] **Step 5: Run CLI on full reference graph**
+- [x] **Step 5: Run CLI on full reference graph**
 
 Run:
 
@@ -1255,7 +1255,7 @@ Imported 159 nodes and 208 edges as reference_v1
 
 Expected file: `data/outputs/m2_shock_report.md` contains `# Manual shock: m2`.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add src/macrosim/cli.py tests/test_cli.py data/outputs/.gitkeep data/warehouse/.gitkeep

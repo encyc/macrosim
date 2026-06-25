@@ -24,6 +24,7 @@ source .venv/bin/activate
 python -m pip install -e ".[dev]"
 pytest
 macrosim import-reference --nodes reference/macro_nodes.csv --edges reference/macro_edges.csv --db data/warehouse/macrosim.duckdb
+streamlit run src/macrosim/workbench_app.py
 ```
 
 ## 建模建议

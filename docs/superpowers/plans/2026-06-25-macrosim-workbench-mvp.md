@@ -417,7 +417,7 @@ git commit -m "feat: add macrosim domain models"
 - Create: `src/macrosim/io/reference_importer.py`
 - Modify: `tests/test_reference_importer.py`
 
-- [ ] **Step 1: Create mini node fixture**
+- [x] **Step 1: Create mini node fixture**
 
 ```csv
 id,name_zh,category,sub_category,node_type,frequency,unit,weight_or_share,source_hint,observable,description,confidence,notes
@@ -426,7 +426,7 @@ household_consumption,居民消费,household,consumption,flow,quarterly,CNY,,,Y,
 enterprise_revenue,企业收入,enterprise,revenue,flow,quarterly,CNY,,,Y,,medium,
 ```
 
-- [ ] **Step 2: Create mini edge fixture**
+- [x] **Step 2: Create mini edge fixture**
 
 ```csv
 edge_id,source,target,relation_type,channel,sign,direction,lag_periods,weight,formula,frequency,confidence,extraction_basis,note
@@ -434,7 +434,7 @@ E1,household_income,household_consumption,consumption,income_to_consumption,posi
 E2,household_consumption,enterprise_revenue,industry_chain,demand_to_revenue,positive,source_to_target,0Q,1.0,,,medium,manual,
 ```
 
-- [ ] **Step 3: Add importer tests**
+- [x] **Step 3: Add importer tests**
 
 Append to `tests/test_reference_importer.py`:
 
@@ -463,7 +463,7 @@ def test_load_reference_graph_maps_nodes_edges_and_lags():
     assert graph.validate_endpoints() == []
 ```
 
-- [ ] **Step 4: Run importer test to verify it fails**
+- [x] **Step 4: Run importer test to verify it fails**
 
 Run:
 
@@ -473,7 +473,7 @@ pytest tests/test_reference_importer.py::test_load_reference_graph_maps_nodes_ed
 
 Expected: FAIL with missing importer module.
 
-- [ ] **Step 5: Implement importer**
+- [x] **Step 5: Implement importer**
 
 ```python
 from pathlib import Path
@@ -598,7 +598,7 @@ def load_reference_graph(nodes_path: str | Path, edges_path: str | Path, version
     return MacroGraph(nodes=nodes, edges=edges, version=version)
 ```
 
-- [ ] **Step 6: Export importer**
+- [x] **Step 6: Export importer**
 
 ```python
 from macrosim.io.reference_importer import load_reference_graph, parse_lag_distribution
@@ -606,7 +606,7 @@ from macrosim.io.reference_importer import load_reference_graph, parse_lag_distr
 __all__ = ["load_reference_graph", "parse_lag_distribution"]
 ```
 
-- [ ] **Step 7: Run importer tests**
+- [x] **Step 7: Run importer tests**
 
 Run:
 
@@ -616,7 +616,7 @@ pytest tests/test_reference_importer.py -q
 
 Expected: PASS.
 
-- [ ] **Step 8: Validate full reference graph**
+- [x] **Step 8: Validate full reference graph**
 
 Run:
 
@@ -634,7 +634,7 @@ Expected output starts with:
 159 208 []
 ```
 
-- [ ] **Step 9: Commit**
+- [x] **Step 9: Commit**
 
 ```bash
 git add src/macrosim/io tests/fixtures tests/test_reference_importer.py

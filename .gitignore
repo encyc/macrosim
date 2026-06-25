@@ -5,3 +5,5 @@ __pycache__/
 .worktrees/
 data/warehouse/*.duckdb
 data/warehouse/*.wal
+
+.codegraph/

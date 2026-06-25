@@ -1,0 +1,23 @@
+﻿table,field,meaning
+macro_nodes.csv,id,节点唯一ID，后续建图、建模、时间序列映射使用
+macro_nodes.csv,name_zh,中文名称，尽量保留原图文字
+macro_nodes.csv,category,节点所属大类，例如 monetary/fiscal/macro/production/price 等
+macro_nodes.csv,sub_category,节点所属子类，例如 money_supply/gdp_component/tertiary_subsector
+macro_nodes.csv,node_type,节点类型，区分 authority/indicator/component/accounting_identity 等
+macro_nodes.csv,frequency,建议数据频率：monthly/quarterly/daily/weekly 等
+macro_nodes.csv,unit,建议单位，例如 亿元、%、指数
+macro_nodes.csv,weight_or_share,原图中出现的权重或占比，如 95%、7.7%
+macro_nodes.csv,source_hint,后续接数时的推荐数据源提示
+macro_nodes.csv,observable,是否可直接观测。Y=指标/实体，N=合成节点/目标/标记
+macro_nodes.csv,confidence,从原图识别和经济逻辑确认的置信度：high/medium/low
+macro_edges.csv,edge_id,边唯一ID
+macro_edges.csv,source,起点节点ID
+macro_edges.csv,target,终点节点ID
+macro_edges.csv,relation_type,关系类型，与 relation_types.csv 对应
+macro_edges.csv,channel,具体传导渠道
+macro_edges.csv,sign,方向符号：positive/negative。注意部分低置信度关系仅代表相关传导方向
+macro_edges.csv,lag_periods,建议滞后期，待后续用数据估计
+macro_edges.csv,weight,边权重或原图标注权重
+macro_edges.csv,formula,会计恒等式或计算公式
+macro_edges.csv,confidence,边关系置信度：high/medium/low
+macro_edges.csv,note,人工拆图备注、待确认点或建模建议

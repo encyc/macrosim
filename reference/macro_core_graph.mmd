@@ -1,0 +1,46 @@
+flowchart LR
+  CB((央行)) -->|流动性| BANK((银行体系))
+  BANK -->|信用派生| TSF[社会融资规模]
+  BANK --> M2[M2]
+  TSF -->|企业中长期贷款| INV((投资))
+  TSF -->|居民中长期贷款| RE((地产市场))
+  TSF -->|居民信用| CONS((消费))
+
+  CF((中央财政)) -->|转移支付| LF((地方财政))
+  BOND[国债] --> CF
+  SPB[一般/专项债] --> LF
+  TAX[增值税/消费税/进口税] --> CF
+  LAND[土地出让金/土地税费] --> LF
+  LF -->|基建支出| INFRA[基础投资]
+  INFRA --> INV
+
+  INV --> EGDP[支出法GDP]
+  CONS --> EGDP
+  NX[净出口] --> EGDP
+
+  P1((第一产业)) --> PGDP[生产法GDP]
+  P2((第二产业)) --> PGDP
+  P3((第三产业)) --> PGDP
+
+  AGRI[农林牧渔] --> P1
+  IND[工业增加值] --> P2
+  CONSTR[建筑业] --> P2
+  SPMI[服务业PMI] --> P3
+  RETAIL[社零] --> P3
+  HOUSE[商品房销售面积同比] --> P3
+
+  WTI[WTI原油现货] --> PPI[PPI]
+  PPI --> CPI[CPI]
+  PPI --> DEFL[GDP平减指数]
+  CPI --> DEFL
+  RGDP[实际GDP] --> NGDP[名义GDP]
+  DEFL --> NGDP
+
+  PGDP --> RGDP
+  EGDP --> STABLE[稳增长]
+  RGDP --> STABLE
+  UNEMP[失业率] --> STABLE
+
+  M2 --> NGDP
+  DEBT[债务总规模] --> LEV[宏观杠杆率]
+  NGDP --> LEV

@@ -10,6 +10,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { fetchGraphDetail, runSimulation } from "./api";
+import ReteBuilder from "./ReteBuilder";
 import {
   activeIdsForTick,
   buildVisibleGraph,
@@ -31,6 +32,7 @@ type Selection =
 const DEFAULT_VERSION = "reference_v1";
 
 export default function App() {
+  const [mode, setMode] = useState<"rete" | "viewer">("rete");
   const [version, setVersion] = useState(DEFAULT_VERSION);
   const [graph, setGraph] = useState<GraphDetail | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState("");
@@ -175,6 +177,22 @@ export default function App() {
           <p>Drag the graph, inspect nodes and edges, then play shock propagation tick by tick.</p>
         </div>
         <div className="controls-row">
+          <button
+            type="button"
+            className={mode === "rete" ? "primary" : ""}
+            onClick={() => setMode("rete")}
+          >
+            Rete Builder
+          </button>
+          <button
+            type="button"
+            className={mode === "viewer" ? "primary" : ""}
+            onClick={() => setMode("viewer")}
+          >
+            Graph Viewer
+          </button>
+          {mode === "viewer" ? (
+            <>
           <label>
             Version
             <input value={version} onChange={(event) => setVersion(event.target.value)} />
@@ -231,12 +249,18 @@ export default function App() {
           <div className="tick-pill">
             Tick {tick} / {maxTick}
           </div>
+            </>
+          ) : null}
         </div>
       </header>
 
       {error ? <div className="error-banner">{error}</div> : null}
 
-      <main className="workspace">
+      {mode === "rete" ? (
+        <ReteBuilder />
+      ) : (
+      <>
+        <main className="workspace">
         <section className="canvas-panel">
           <div className="lane-legend">
             {MACRO_LANES.map((lane) => (
@@ -265,17 +289,19 @@ export default function App() {
             activeEvents={activeEvents}
           />
         </aside>
-      </main>
+        </main>
 
-      <Timeline
-        horizon={maxTick + 1}
-        tick={tick}
-        eventsByTick={eventsByTick}
-        onJump={(nextTick) => {
-          setTick(nextTick);
-          setPlaying(false);
-        }}
-      />
+        <Timeline
+          horizon={maxTick + 1}
+          tick={tick}
+          eventsByTick={eventsByTick}
+          onJump={(nextTick) => {
+            setTick(nextTick);
+            setPlaying(false);
+          }}
+        />
+      </>
+      )}
     </div>
   );
 }

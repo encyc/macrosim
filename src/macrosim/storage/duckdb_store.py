@@ -256,6 +256,33 @@ class DuckDBStore:
             for row in rows
         ]
 
+    def get_graph_draft(self, project_id: str, draft_id: str) -> dict[str, Any] | None:
+        with self._connect() as connection:
+            row = connection.execute(
+                """
+                SELECT draft_id, project_id, name, version, status, source,
+                       nodes_json, edges_json, layout_json, created_at, updated_at
+                FROM graph_drafts
+                WHERE project_id = ? AND draft_id = ?
+                """,
+                [project_id, draft_id],
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "id": row[0],
+            "project_id": row[1],
+            "name": row[2],
+            "version": row[3],
+            "status": row[4],
+            "source": row[5],
+            "nodes": json.loads(row[6]),
+            "edges": json.loads(row[7]),
+            "layout": json.loads(row[8]),
+            "created_at": row[9],
+            "updated_at": row[10],
+        }
+
     def _connect(self) -> duckdb.DuckDBPyConnection:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         return duckdb.connect(str(self.db_path))

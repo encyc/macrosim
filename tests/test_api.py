@@ -116,7 +116,13 @@ def test_api_project_and_graph_draft_lifecycle(tmp_path):
             "edges": [
                 {"source": "cb", "target": "bank", "relation": "流动性"},
             ],
-            "layout": {"zoom": 0.75},
+            "layout": {
+                "zoom": 0.75,
+                "nodes": {
+                    "cb": {"x": 10, "y": 20},
+                    "bank": {"x": 280, "y": 20},
+                },
+            },
         },
     )
     assert draft_response.status_code == 200
@@ -132,3 +138,29 @@ def test_api_project_and_graph_draft_lifecycle(tmp_path):
     drafts = client.get(f"/projects/{project['id']}/drafts")
     assert drafts.status_code == 200
     assert drafts.json()["drafts"][0]["id"] == draft["id"]
+
+    detail = client.get(f"/projects/{project['id']}/drafts/{draft['id']}/detail")
+    assert detail.status_code == 200
+    detail_body = detail.json()
+    assert detail_body["version"].startswith(f"project:{project['id']}:draft:{draft['id']}")
+    nodes_by_id = {node["id"]: node for node in detail_body["nodes"]}
+    assert nodes_by_id["cb"]["name_zh"] == "央行"
+    assert nodes_by_id["cb"]["category"] == "draft_variable"
+    assert nodes_by_id["cb"]["layout_position"] == {"x": 10.0, "y": 20.0}
+    assert detail_body["edges"][0]["source"] == "cb"
+    assert detail_body["edges"][0]["target"] == "bank"
+    assert detail_body["edges"][0]["relation_type"] == "流动性"
+    assert detail_body["edges"][0]["lag_distribution"] == {"1Q": 0.7, "2Q": 0.3}
+
+    simulation = client.post(
+        f"/projects/{project['id']}/drafts/{draft['id']}/simulate",
+        json={"shock_node": "cb", "shock_value": 2.0, "horizon": 3},
+    )
+    assert simulation.status_code == 200
+    simulation_body = simulation.json()
+    assert simulation_body["graph_version"] == detail_body["version"]
+    assert simulation_body["responses"]["cb"]["values"] == [2.0, 0.0, 0.0]
+    assert simulation_body["responses"]["bank"]["values"] == [0.0, 1.4, 0.6]
+    assert simulation_body["events"][0]["source"] == "cb"
+    assert simulation_body["events"][0]["target"] == "bank"
+    assert simulation_body["events"][0]["period_index"] == 1

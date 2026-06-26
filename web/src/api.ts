@@ -17,6 +17,17 @@ export async function fetchGraphDetail(version: string): Promise<GraphDetail> {
   return response.json();
 }
 
+export async function fetchGraphDraftDetail(
+  projectId: string,
+  draftId: string,
+): Promise<GraphDetail> {
+  const response = await fetch(`${API_BASE_URL}/projects/${projectId}/drafts/${draftId}/detail`);
+  if (!response.ok) {
+    throw new Error(`Failed to load graph draft detail: ${response.status}`);
+  }
+  return response.json();
+}
+
 export async function fetchProjects(): Promise<Project[]> {
   const response = await fetch(`${API_BASE_URL}/projects`);
   if (!response.ok) {
@@ -74,6 +85,24 @@ export async function runSimulation(
   });
   if (!response.ok) {
     throw new Error(`Failed to run simulation: ${response.status}`);
+  }
+  return response.json();
+}
+
+export async function runGraphDraftSimulation(
+  projectId: string,
+  draftId: string,
+  request: SimulationRequest,
+): Promise<SimulationRun> {
+  const response = await fetch(`${API_BASE_URL}/projects/${projectId}/drafts/${draftId}/simulate`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(request),
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to run graph draft simulation: ${response.status}`);
   }
   return response.json();
 }

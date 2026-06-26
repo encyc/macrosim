@@ -245,6 +245,67 @@ button.primary:hover:not(:disabled) {
   padding: var(--space-3);
 }
 
+.simulation-workspace {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 292px minmax(0, 1fr) 360px;
+  min-height: 0;
+  padding: var(--space-3);
+}
+
+.simulation-sidebar,
+.simulation-stage,
+.simulation-inspector {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  min-width: 0;
+}
+
+.simulation-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.simulation-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.simulation-controls {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.simulation-controls label {
+  color: var(--ink-muted);
+  display: grid;
+  font-size: 12px;
+  font-weight: 800;
+  gap: 5px;
+}
+
+.simulation-controls input,
+.simulation-controls select {
+  background: var(--surface-raised);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  height: 38px;
+  min-width: 0;
+  padding: 0 10px;
+  width: 100%;
+}
+
+.simulation-control-grid {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .canvas-panel,
 .detail-panel,
 .timeline {
@@ -258,6 +319,35 @@ button.primary:hover:not(:disabled) {
   min-height: 620px;
   overflow: hidden;
   position: relative;
+}
+
+.simulation-canvas-panel {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 0;
+}
+
+.rete-simulation-canvas {
+  background:
+    linear-gradient(90deg, rgba(15, 118, 110, 0.05), transparent 42%),
+    #f8fafb;
+  height: 100%;
+  min-height: 620px;
+  overflow: hidden;
+  position: relative;
+}
+
+.rete-simulation-canvas::before {
+  background-image:
+    linear-gradient(rgba(21, 25, 34, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(21, 25, 34, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
 }
 
 .canvas-panel::before,
@@ -370,7 +460,10 @@ button.primary:hover:not(:disabled) {
 .timeline {
   display: flex;
   gap: var(--space-2);
-  margin: 0 var(--space-3) var(--space-3);
+  margin: 0;
+  border-radius: 0;
+  border-width: 1px 0 0;
+  box-shadow: none;
   overflow-x: auto;
   padding: 10px;
 }
@@ -404,14 +497,37 @@ button.primary:hover:not(:disabled) {
   box-shadow: var(--shadow-soft);
   min-width: 178px;
   padding: 10px;
+  position: relative;
+}
+
+.graph-node.sim-node-variable .node-card-content {
+  background: linear-gradient(180deg, #0f766e 0%, #115e59 100%);
+  border-color: #99f6e4;
+  color: #ffffff;
+}
+
+.graph-node.sim-node-transform .node-card-content {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #bfdbfe;
+  border-radius: 18px 8px 18px 8px;
+  color: #ffffff;
+}
+
+.graph-node.sim-node-condition .node-card-content {
+  background: linear-gradient(180deg, #b7791f 0%, #92400e 100%);
+  border-color: #fde68a;
+  border-radius: 10px;
+  border-style: dashed;
+  clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
+  color: #ffffff;
 }
 
 .graph-node.confidence-high .node-card-content {
-  border-color: var(--green);
+  border-color: #99f6e4;
 }
 
 .graph-node.confidence-medium .node-card-content {
-  border-color: var(--amber);
+  border-color: #fde68a;
 }
 
 .graph-node.confidence-low .node-card-content {
@@ -433,12 +549,25 @@ button.primary:hover:not(:disabled) {
 .node-title {
   font-size: 14px;
   font-weight: 900;
+  padding-right: 40px;
 }
 
 .node-meta {
-  color: var(--ink-muted);
+  color: rgba(255, 255, 255, 0.78);
   font-size: 12px;
   margin-top: 2px;
+}
+
+.node-kind {
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 5px;
+  position: absolute;
+  right: 8px;
+  top: 7px;
 }
 
 .node-badges {
@@ -450,20 +579,20 @@ button.primary:hover:not(:disabled) {
 
 .node-badges span,
 .node-badges strong {
-  background: #eef2f5;
+  background: rgba(255, 255, 255, 0.16);
   border-radius: 999px;
-  color: #3f4a5c;
+  color: rgba(255, 255, 255, 0.88);
   font-size: 10px;
   padding: 2px 6px;
 }
 
 .node-badges strong {
-  background: var(--teal-soft);
-  color: var(--teal);
+  background: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
 }
 
 .response-value {
-  color: var(--teal);
+  color: #ffffff;
   font-size: 13px;
   font-weight: 900;
   margin-top: 8px;
@@ -765,6 +894,58 @@ button.primary:hover:not(:disabled) {
   width: 100%;
 }
 
+.rete-sim-node {
+  display: block;
+  min-height: 132px;
+  padding-bottom: 8px;
+  text-align: left;
+}
+
+.rete-sim-node:hover:not(:disabled) {
+  color: #ffffff;
+}
+
+.rete-sim-node.active-shock {
+  box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.18), var(--shadow);
+}
+
+.rete-sim-node.active-source {
+  box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.2), var(--shadow);
+}
+
+.rete-sim-node.active-target {
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22), var(--shadow);
+}
+
+.sim-node-meta {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+  margin: -3px 8px 6px;
+}
+
+.sim-node-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 8px 6px;
+}
+
+.sim-node-badges span,
+.sim-node-badges strong {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 10px;
+  padding: 2px 6px;
+}
+
+.sim-node-response {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  margin: 0 8px 6px;
+}
+
 .readiness-list {
   display: grid;
   gap: var(--space-2);
@@ -822,7 +1003,8 @@ button.primary:hover:not(:disabled) {
   .topbar,
   .viewer-command-bar,
   .rete-builder-shell,
-  .workspace {
+  .workspace,
+  .simulation-workspace {
     grid-template-columns: 1fr;
   }
 
@@ -845,7 +1027,8 @@ button.primary:hover:not(:disabled) {
   .topbar,
   .viewer-command-bar,
   .rete-builder-shell,
-  .workspace {
+  .workspace,
+  .simulation-workspace {
     padding-left: 10px;
     padding-right: 10px;
   }
@@ -864,6 +1047,10 @@ button.primary:hover:not(:disabled) {
 
   .command-actions button {
     width: 100%;
+  }
+
+  .simulation-control-grid {
+    grid-template-columns: 1fr;
   }
 
   .lane-legend {

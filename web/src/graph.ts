@@ -109,6 +109,13 @@ export function layoutVisibleNodes(nodes: GraphNode[]): Map<string, GraphPositio
   const laneGroups = new Map<string, GraphNode[]>();
 
   for (const node of nodes) {
+    if (node.layout_position) {
+      positions.set(node.id, {
+        x: node.layout_position.x,
+        y: node.layout_position.y,
+      });
+      continue;
+    }
     const lane = macroLaneForNode(node);
     const group = laneGroups.get(lane.id) ?? [];
     group.push(node);

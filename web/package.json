@@ -9,7 +9,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@xyflow/react": "^12.8.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "rete": "^2.0.6",

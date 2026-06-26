@@ -4,6 +4,10 @@ export type Sign = "positive" | "negative" | string;
 export interface GraphNode {
   id: string;
   name_zh: string;
+  layout_position?: {
+    x: number;
+    y: number;
+  } | null;
   category: string;
   sub_category: string | null;
   node_class: string;

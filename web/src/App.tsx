@@ -1,16 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Background,
-  Controls,
-  MarkerType,
-  MiniMap,
-  ReactFlow,
-  type Edge,
-  type Node,
-} from "@xyflow/react";
-import "@xyflow/react/dist/style.css";
-import { createProject, fetchGraphDetail, fetchProjects, runSimulation, saveGraphDraft } from "./api";
+  createProject,
+  fetchGraphDetail,
+  fetchGraphDraftDetail,
+  fetchProjects,
+  runGraphDraftSimulation,
+  runSimulation,
+  saveGraphDraft,
+} from "./api";
 import ReteBuilder from "./ReteBuilder";
+import ReteSimulationCanvas from "./ReteSimulationCanvas";
 import {
   activeIdsForTick,
   buildVisibleGraph,
@@ -70,19 +69,26 @@ export default function App() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [activeProjectId, setActiveProjectId] = useState("");
   const [projectStatus, setProjectStatus] = useState("Project API not connected");
+  const [simulationSource, setSimulationSource] = useState<"draft" | "reference">("reference");
   const [tick, setTick] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [deriving, setDeriving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const activeProject = projects.find((project) => project.id === activeProjectId) ?? null;
 
   const loadGraph = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const detail = await fetchGraphDetail(version);
+      const draftId = activeProject?.current_draft_id;
+      const detail =
+        activeProjectId && draftId
+          ? await fetchGraphDraftDetail(activeProjectId, draftId)
+          : await fetchGraphDetail(version);
       const initialNodeId = chooseInitialNodeId(detail);
       setGraph(detail);
+      setSimulationSource(activeProjectId && draftId ? "draft" : "reference");
       setSelectedNodeId(initialNodeId);
       setSelection({ type: "node", id: initialNodeId });
       setRun(null);
@@ -93,7 +99,7 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, [version]);
+  }, [activeProject?.current_draft_id, activeProjectId, version]);
 
   useEffect(() => {
     async function loadProjects() {
@@ -154,44 +160,8 @@ export default function App() {
     return () => window.clearInterval(interval);
   }, [playing, maxTick]);
 
-  const reactFlowNodes: Node[] = useMemo(
-    () =>
-      visibleGraph.nodes.map((node, index) => ({
-        id: node.id,
-        position: nodePositions.get(node.id) ?? { x: 0, y: index * 130 },
-        data: {
-          label: (
-            <NodeCard
-              node={node}
-              isShock={node.id === selectedNodeId}
-              isActiveSource={activeIds.sourceNodeIds.has(node.id)}
-              isActiveTarget={activeIds.targetNodeIds.has(node.id)}
-              response={responseValueAtTick(run, node.id, tick)}
-            />
-          ),
-        },
-        className: nodeClassName(node, selectedNodeId, activeIds),
-      })),
-    [activeIds, nodePositions, run, selectedNodeId, tick, visibleGraph.nodes],
-  );
-
-  const reactFlowEdges: Edge[] = useMemo(
-    () =>
-      visibleGraph.edges.map((edge) => ({
-        id: edge.id,
-        source: edge.source,
-        target: edge.target,
-        label: `${edge.id} ${edge.sign}`,
-        animated: activeIds.edgeIds.has(edge.id),
-        markerEnd: { type: MarkerType.ArrowClosed },
-        className: edgeClassName(edge, activeIds),
-      })),
-    [activeIds, visibleGraph.edges],
-  );
-
   const selectedNode = selection?.type === "node" ? graphNodeById(graph, selection.id) : null;
   const selectedEdge = selection?.type === "edge" ? graphEdgeById(graph, selection.id) : null;
-  const activeProject = projects.find((project) => project.id === activeProjectId) ?? null;
 
   async function derive() {
     if (!graph || !selectedNodeId) {
@@ -200,11 +170,16 @@ export default function App() {
     setDeriving(true);
     setError(null);
     try {
-      const result = await runSimulation(version, {
+      const draftId = activeProject?.current_draft_id;
+      const request = {
         shock_node: selectedNodeId,
         shock_value: shockValue,
         horizon,
-      });
+      };
+      const result =
+        activeProjectId && draftId
+          ? await runGraphDraftSimulation(activeProjectId, draftId, request)
+          : await runSimulation(version, request);
       setRun(result);
       setTick(0);
       setPlaying(true);
@@ -233,6 +208,10 @@ export default function App() {
           : project,
       ),
     );
+    setGraph(null);
+    setRun(null);
+    setTick(0);
+    setPlaying(false);
   }
 
   return (
@@ -275,142 +254,145 @@ export default function App() {
         )}
       </header>
 
-      {mode === "viewer" ? (
-        <section className="viewer-command-bar" aria-label="Simulation controls">
-          <label>
-            Version
-            <input value={version} onChange={(event) => setVersion(event.target.value)} />
-          </label>
-          <label className="wide-control">
-            Shock node
-            <select
-              value={selectedNodeId}
-              onChange={(event) => {
-                setSelectedNodeId(event.target.value);
-                setSelection({ type: "node", id: event.target.value });
-                setRun(null);
-                setTick(0);
-                setPlaying(false);
-              }}
-            >
-              {graph?.nodes.map((node) => (
-                <option key={node.id} value={node.id}>
-                  {node.name_zh || node.id} ({node.id})
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Shock
-            <input
-              type="number"
-              value={shockValue}
-              onChange={(event) => setShockValue(Number(event.target.value))}
-            />
-          </label>
-          <label>
-            Horizon
-            <input
-              type="number"
-              min={1}
-              max={40}
-              value={horizon}
-              onChange={(event) => setHorizon(Number(event.target.value))}
-            />
-          </label>
-          <div className="command-actions">
-            <button type="button" onClick={loadGraph} disabled={loading}>
-              {loading ? "Loading" : "Load"}
-            </button>
-            <button type="button" className="primary" onClick={derive} disabled={deriving || !graph}>
-              {deriving ? "Deriving" : "Derive"}
-            </button>
-            <button type="button" onClick={() => setPlaying((current) => !current)} disabled={!run}>
-              {playing ? "Pause" : "Play"}
-            </button>
-            <button type="button" onClick={resetPlayback} disabled={!run}>
-              Reset
-            </button>
-          </div>
-        </section>
-      ) : null}
-
       {error ? <div className="error-banner">{error}</div> : null}
 
       {mode === "rete" ? (
         <ReteBuilder projectId={activeProjectId} onSaveDraft={saveCurrentDraft} />
       ) : (
-      <>
-        <main className="workspace">
-        <section className="canvas-panel">
-          <div className="lane-legend">
-            {MACRO_LANES.map((lane) => (
-              <span key={lane.id}>{lane.label}</span>
-            ))}
-          </div>
-          <ReactFlow
-            nodes={reactFlowNodes}
-            edges={reactFlowEdges}
-            fitView
-            onNodeClick={(_, node) => setSelection({ type: "node", id: node.id })}
-            onEdgeClick={(_, edge) => setSelection({ type: "edge", id: edge.id })}
-          >
-            <Background />
-            <Controls />
-            <MiniMap pannable zoomable />
-          </ReactFlow>
-        </section>
+        <main className="simulation-workspace">
+          <aside className="simulation-sidebar">
+            <div className="panel-heading">
+              <span className="eyebrow">Scenario</span>
+              <h2>冲击仿真</h2>
+              <p>从当前项目的参考图谱加载节点，设置冲击源和周期后播放传播路径。</p>
+            </div>
+            <div className="simulation-controls">
+              <label>
+                Version
+                <input value={version} onChange={(event) => setVersion(event.target.value)} />
+              </label>
+              <label>
+                Shock node
+                <select
+                  value={selectedNodeId}
+                  onChange={(event) => {
+                    setSelectedNodeId(event.target.value);
+                    setSelection({ type: "node", id: event.target.value });
+                    setRun(null);
+                    setTick(0);
+                    setPlaying(false);
+                  }}
+                >
+                  {graph?.nodes.map((node) => (
+                    <option key={node.id} value={node.id}>
+                      {node.name_zh || node.id} ({node.id})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="simulation-control-grid">
+                <label>
+                  Shock
+                  <input
+                    type="number"
+                    value={shockValue}
+                    onChange={(event) => setShockValue(Number(event.target.value))}
+                  />
+                </label>
+                <label>
+                  Horizon
+                  <input
+                    type="number"
+                    min={1}
+                    max={40}
+                    value={horizon}
+                    onChange={(event) => setHorizon(Number(event.target.value))}
+                  />
+                </label>
+              </div>
+              <button type="button" onClick={loadGraph} disabled={loading}>
+                {loading ? "Loading" : "Load graph"}
+              </button>
+              <button type="button" className="primary" onClick={derive} disabled={deriving || !graph}>
+                {deriving ? "Deriving" : "Derive scenario"}
+              </button>
+              <div className="simulation-control-grid">
+                <button type="button" onClick={() => setPlaying((current) => !current)} disabled={!run}>
+                  {playing ? "Pause" : "Play"}
+                </button>
+                <button type="button" onClick={resetPlayback} disabled={!run}>
+                  Reset
+                </button>
+              </div>
+            </div>
+            <div className="metric-grid">
+              <div>
+                <strong>{graph?.nodes.length ?? 0}</strong>
+                <span>节点</span>
+              </div>
+              <div>
+                <strong>{run?.events.length ?? 0}</strong>
+                <span>事件</span>
+              </div>
+            </div>
+            <div className="composer-note">
+              <strong>Playback</strong>
+              <p>Tick {tick} / {maxTick}，活跃边和目标节点会随传播事件高亮。</p>
+            </div>
+          </aside>
 
-        <aside className="detail-panel">
-          <DetailPanel
-            node={selectedNode}
-            edge={selectedEdge}
-            tick={tick}
-            run={run}
-            activeEvents={activeEvents}
-          />
-        </aside>
+          <main className="simulation-stage">
+            <div className="stage-toolbar">
+              <div>
+                <span className="eyebrow">Simulation canvas</span>
+                <h2>传播路径验证</h2>
+              </div>
+              <div className="stage-actions" aria-label="Simulation status">
+                <span>{simulationSource === "draft" ? "Project draft" : "Reference graph"}</span>
+                <span>{visibleGraph.nodes.length} visible nodes</span>
+                <span>{visibleGraph.edges.length} visible relations</span>
+                <span>Tick {tick} / {maxTick}</span>
+              </div>
+            </div>
+            <section className="canvas-panel simulation-canvas-panel">
+              <div className="lane-legend">
+                {MACRO_LANES.map((lane) => (
+                  <span key={lane.id}>{lane.label}</span>
+                ))}
+              </div>
+              <ReteSimulationCanvas
+                nodes={visibleGraph.nodes}
+                edges={visibleGraph.edges}
+                positions={nodePositions}
+                activeIds={activeIds}
+                selectedNodeId={selectedNodeId}
+                run={run}
+                tick={tick}
+                onSelectNode={(nodeId) => setSelection({ type: "node", id: nodeId })}
+              />
+            </section>
+            <Timeline
+              horizon={maxTick + 1}
+              tick={tick}
+              eventsByTick={eventsByTick}
+              onJump={(nextTick) => {
+                setTick(nextTick);
+                setPlaying(false);
+              }}
+            />
+          </main>
+
+          <aside className="detail-panel simulation-inspector">
+            <DetailPanel
+              node={selectedNode}
+              edge={selectedEdge}
+              tick={tick}
+              run={run}
+              activeEvents={activeEvents}
+            />
+          </aside>
         </main>
-
-        <Timeline
-          horizon={maxTick + 1}
-          tick={tick}
-          eventsByTick={eventsByTick}
-          onJump={(nextTick) => {
-            setTick(nextTick);
-            setPlaying(false);
-          }}
-        />
-      </>
       )}
-    </div>
-  );
-}
-
-function NodeCard({
-  node,
-  isShock,
-  isActiveSource,
-  isActiveTarget,
-  response,
-}: {
-  node: GraphNode;
-  isShock: boolean;
-  isActiveSource: boolean;
-  isActiveTarget: boolean;
-  response: number;
-}) {
-  return (
-    <div className="node-card-content">
-      <div className="node-title">{node.name_zh || node.id}</div>
-      <div className="node-meta">{node.category}</div>
-      <div className="node-badges">
-        <span>{node.confidence}</span>
-        {isShock ? <strong>shock</strong> : null}
-        {isActiveSource ? <strong>source</strong> : null}
-        {isActiveTarget ? <strong>target</strong> : null}
-      </div>
-      {response !== 0 ? <div className="response-value">{response.toFixed(2)}</div> : null}
     </div>
   );
 }
@@ -431,7 +413,7 @@ function DetailPanel({
   if (edge) {
     return (
       <>
-        <h2>Edge detail</h2>
+        <h2>关系详情</h2>
         <DetailRows
           rows={[
             ["ID", edge.id],
@@ -457,7 +439,7 @@ function DetailPanel({
   if (node) {
     return (
       <>
-        <h2>Node detail</h2>
+        <h2>节点详情</h2>
         <DetailRows
           rows={[
             ["ID", node.id],
@@ -552,20 +534,6 @@ function Timeline({
       })}
     </footer>
   );
-}
-
-function nodeClassName(node: GraphNode, shockNodeId: string, activeIds: ReturnType<typeof activeIdsForTick>) {
-  const classes = ["graph-node", `confidence-${node.confidence}`];
-  if (node.id === shockNodeId) classes.push("shock-node");
-  if (activeIds.sourceNodeIds.has(node.id)) classes.push("active-source");
-  if (activeIds.targetNodeIds.has(node.id)) classes.push("active-target");
-  return classes.join(" ");
-}
-
-function edgeClassName(edge: GraphEdge, activeIds: ReturnType<typeof activeIdsForTick>) {
-  const classes = ["graph-edge", `sign-${edge.sign}`, `confidence-${edge.confidence}`];
-  if (activeIds.edgeIds.has(edge.id)) classes.push("active-edge");
-  return classes.join(" ");
 }
 
 function formatValue(value: unknown) {

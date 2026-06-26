@@ -370,9 +370,16 @@ export default function ReteBuilder({
 
   function exportModelData(): GraphDraftPayload {
     const editor = editorRef.current;
+    const area = areaRef.current;
     if (!editor) {
       return { name: "宏观核心图谱", nodes: [], edges: [], layout: {} };
     }
+    const nodeLayout = Object.fromEntries(
+      editor.getNodes().map((node) => {
+        const position = area?.nodeViews.get(node.id)?.position ?? { x: 0, y: 0 };
+        return [node.id, { x: position.x, y: position.y }];
+      }),
+    );
     return {
       name: "宏观核心图谱",
       status: "draft",
@@ -390,7 +397,9 @@ export default function ReteBuilder({
         sourceOutput: connection.sourceOutput,
         targetInput: connection.targetInput,
       })),
-      layout: {},
+      layout: {
+        nodes: nodeLayout,
+      },
     };
   }
 

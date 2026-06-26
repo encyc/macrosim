@@ -5,6 +5,7 @@ import type { GetSchemes } from "rete";
 import { AreaPlugin, AreaExtensions } from "rete-area-plugin";
 import { ConnectionPlugin, Presets as ConnectionPresets } from "rete-connection-plugin";
 import { ReactPlugin, Presets as ReactPresets } from "rete-react-plugin";
+import type { GraphDraftPayload } from "./types";
 
 const socket = new ClassicPreset.Socket("macro-flow");
 
@@ -160,13 +161,21 @@ function defaultRoleForType(nodeType: string) {
   return "macro variable";
 }
 
-export default function ReteBuilder() {
+export default function ReteBuilder({
+  projectId,
+  onSaveDraft,
+}: {
+  projectId?: string;
+  onSaveDraft?: (draft: GraphDraftPayload) => Promise<void>;
+}) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const editorRef = useRef<NodeEditor<Schemes> | null>(null);
   const areaRef = useRef<AreaPlugin<Schemes, AreaExtra> | null>(null);
   const nodeTypesRef = useRef(new Map<string, string>());
   const connectionRelationsRef = useRef(new Map<string, string>());
   const [summary, setSummary] = useState({ nodes: 0, connections: 0 });
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
 
   useEffect(() => {
     let destroyed = false;
@@ -266,28 +275,51 @@ export default function ReteBuilder() {
     });
   }
 
-  function exportModel() {
+  function exportModelData(): GraphDraftPayload {
     const editor = editorRef.current;
-    if (!editor) return "[]";
-    return JSON.stringify(
-      {
-        nodes: editor.getNodes().map((node) => ({
-          id: node.id,
-          label: node.label,
-          type: nodeTypesRef.current.get(node.id) ?? "unknown",
-        })),
-        connections: editor.getConnections().map((connection) => ({
-          id: connection.id,
-          source: connection.source,
-          target: connection.target,
-          relation: connectionRelationsRef.current.get(connection.id) ?? "manual",
-          sourceOutput: connection.sourceOutput,
-          targetInput: connection.targetInput,
-        })),
-      },
-      null,
-      2,
-    );
+    if (!editor) {
+      return { name: "宏观核心图谱", nodes: [], edges: [], layout: {} };
+    }
+    return {
+      name: "宏观核心图谱",
+      status: "draft",
+      source: "rete_builder",
+      nodes: editor.getNodes().map((node) => ({
+        id: node.id,
+        label: node.label,
+        type: nodeTypesRef.current.get(node.id) ?? "unknown",
+      })),
+      edges: editor.getConnections().map((connection) => ({
+        id: connection.id,
+        source: connection.source,
+        target: connection.target,
+        relation: connectionRelationsRef.current.get(connection.id) ?? "manual",
+        sourceOutput: connection.sourceOutput,
+        targetInput: connection.targetInput,
+      })),
+      layout: {},
+    };
+  }
+
+  function exportModel() {
+    return JSON.stringify(exportModelData(), null, 2);
+  }
+
+  async function saveDraft() {
+    if (!onSaveDraft || !projectId) {
+      setSaveMessage("Project API unavailable");
+      return;
+    }
+    setSaving(true);
+    setSaveMessage(null);
+    try {
+      await onSaveDraft(exportModelData());
+      setSaveMessage("Draft saved");
+    } catch (caught) {
+      setSaveMessage(caught instanceof Error ? caught.message : String(caught));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -352,6 +384,15 @@ export default function ReteBuilder() {
           <h2>模型草稿</h2>
           <p>实时导出当前节点和连接，后续可接入版本化保存与校验。</p>
         </div>
+        <button
+          type="button"
+          className="primary"
+          disabled={saving || !projectId}
+          onClick={saveDraft}
+        >
+          {saving ? "Saving" : "保存图谱草稿"}
+        </button>
+        {saveMessage ? <p className="save-message">{saveMessage}</p> : null}
         <div className="readiness-list">
           <div>
             <span className={summary.nodes >= INITIAL_MACRO_NODES.length ? "ready" : ""} />

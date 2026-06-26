@@ -659,6 +659,13 @@ button.primary:hover:not(:disabled) {
   gap: var(--space-2);
 }
 
+.save-message {
+  color: var(--ink-muted);
+  font-size: 12px;
+  font-weight: 800;
+  margin: -6px 0 0;
+}
+
 .readiness-list div {
   align-items: start;
   background: var(--surface-raised);

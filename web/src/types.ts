@@ -72,6 +72,36 @@ export interface SimulationRun {
   events: PropagationEvent[];
 }
 
+export interface Project {
+  id: string;
+  name: string;
+  description: string | null;
+  base_graph_version: string;
+  current_draft_id: string | null;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GraphDraftPayload {
+  name: string;
+  status?: string;
+  source?: string;
+  nodes: Array<Record<string, unknown>>;
+  edges: Array<Record<string, unknown>>;
+  layout?: Record<string, unknown>;
+}
+
+export interface GraphDraft extends GraphDraftPayload {
+  id: string;
+  project_id: string;
+  version: number;
+  status: string;
+  source: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface VisibleGraph {
   nodes: GraphNode[];
   edges: GraphEdge[];

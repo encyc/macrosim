@@ -78,3 +78,57 @@ def test_api_graph_detail_returns_node_and_edge_attributes(tmp_path):
     assert edges_by_id["E1"]["strength"] == 0.7
     assert edges_by_id["E1"]["lag_distribution"] == {"0Q": 0.5, "1Q": 0.5}
     assert edges_by_id["E1"]["confidence"] == "high"
+
+
+def test_api_project_and_graph_draft_lifecycle(tmp_path):
+    db_path = tmp_path / "macrosim.duckdb"
+    store = DuckDBStore(db_path)
+    store.initialize()
+
+    client = TestClient(create_app(db_path))
+
+    created = client.post(
+        "/projects",
+        json={
+            "name": "Macro policy workspace",
+            "description": "Rete draft and simulation runs",
+            "base_graph_version": "reference_v1",
+        },
+    )
+    assert created.status_code == 200
+    project = created.json()
+    assert project["name"] == "Macro policy workspace"
+    assert project["status"] == "draft"
+    assert project["current_draft_id"] is None
+
+    listed = client.get("/projects")
+    assert listed.status_code == 200
+    assert listed.json()["projects"][0]["id"] == project["id"]
+
+    draft_response = client.post(
+        f"/projects/{project['id']}/drafts",
+        json={
+            "name": "Core macro rete graph",
+            "nodes": [
+                {"id": "cb", "label": "央行", "type": "variable"},
+                {"id": "bank", "label": "银行体系", "type": "transform"},
+            ],
+            "edges": [
+                {"source": "cb", "target": "bank", "relation": "流动性"},
+            ],
+            "layout": {"zoom": 0.75},
+        },
+    )
+    assert draft_response.status_code == 200
+    draft = draft_response.json()
+    assert draft["project_id"] == project["id"]
+    assert draft["version"] == 1
+    assert draft["nodes"][0]["label"] == "央行"
+    assert draft["edges"][0]["relation"] == "流动性"
+
+    updated_project = client.get(f"/projects/{project['id']}").json()
+    assert updated_project["current_draft_id"] == draft["id"]
+
+    drafts = client.get(f"/projects/{project['id']}/drafts")
+    assert drafts.status_code == 200
+    assert drafts.json()["drafts"][0]["id"] == draft["id"]

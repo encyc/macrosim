@@ -9,7 +9,7 @@ import {
   type Node,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { fetchGraphDetail, runSimulation } from "./api";
+import { createProject, fetchGraphDetail, fetchProjects, runSimulation, saveGraphDraft } from "./api";
 import ReteBuilder from "./ReteBuilder";
 import {
   activeIdsForTick,
@@ -22,7 +22,15 @@ import {
   MACRO_LANES,
   responseValueAtTick,
 } from "./graph";
-import type { GraphDetail, GraphEdge, GraphNode, PropagationEvent, SimulationRun } from "./types";
+import type {
+  GraphDetail,
+  GraphDraftPayload,
+  GraphEdge,
+  GraphNode,
+  Project,
+  PropagationEvent,
+  SimulationRun,
+} from "./types";
 
 type Selection =
   | { type: "node"; id: string }
@@ -30,6 +38,25 @@ type Selection =
   | null;
 
 const DEFAULT_VERSION = "reference_v1";
+let projectBootstrapPromise: Promise<{ projects: Project[]; status: string }> | null = null;
+
+async function bootstrapProjects(): Promise<{ projects: Project[]; status: string }> {
+  if (!projectBootstrapPromise) {
+    projectBootstrapPromise = (async () => {
+      const loaded = await fetchProjects();
+      if (loaded.length > 0) {
+        return { projects: loaded, status: "Project loaded" };
+      }
+      const created = await createProject({
+        name: "宏观经济图谱项目",
+        description: "用于保存 Rete 编排图、仿真运行和结果报告的默认工作区。",
+        base_graph_version: DEFAULT_VERSION,
+      });
+      return { projects: [created], status: "Default project created" };
+    })();
+  }
+  return projectBootstrapPromise;
+}
 
 export default function App() {
   const [mode, setMode] = useState<"rete" | "viewer">("rete");
@@ -40,6 +67,9 @@ export default function App() {
   const [shockValue, setShockValue] = useState(1);
   const [horizon, setHorizon] = useState(8);
   const [run, setRun] = useState<SimulationRun | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [activeProjectId, setActiveProjectId] = useState("");
+  const [projectStatus, setProjectStatus] = useState("Project API not connected");
   const [tick, setTick] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -64,6 +94,22 @@ export default function App() {
       setLoading(false);
     }
   }, [version]);
+
+  useEffect(() => {
+    async function loadProjects() {
+      try {
+        const bootstrapped = await bootstrapProjects();
+        setProjects(bootstrapped.projects);
+        setActiveProjectId(bootstrapped.projects[0]?.id ?? "");
+        setProjectStatus(bootstrapped.status);
+      } catch (caught) {
+        projectBootstrapPromise = null;
+        setProjectStatus(caught instanceof Error ? caught.message : String(caught));
+      }
+    }
+
+    void loadProjects();
+  }, []);
 
   useEffect(() => {
     if (mode === "viewer") {
@@ -145,6 +191,7 @@ export default function App() {
 
   const selectedNode = selection?.type === "node" ? graphNodeById(graph, selection.id) : null;
   const selectedEdge = selection?.type === "edge" ? graphEdgeById(graph, selection.id) : null;
+  const activeProject = projects.find((project) => project.id === activeProjectId) ?? null;
 
   async function derive() {
     if (!graph || !selectedNodeId) {
@@ -173,6 +220,21 @@ export default function App() {
     setPlaying(false);
   }
 
+  async function saveCurrentDraft(draft: GraphDraftPayload) {
+    if (!activeProjectId) {
+      throw new Error("No active project");
+    }
+    const saved = await saveGraphDraft(activeProjectId, draft);
+    setProjectStatus(`Draft v${saved.version} saved`);
+    setProjects((current) =>
+      current.map((project) =>
+        project.id === activeProjectId
+          ? { ...project, current_draft_id: saved.id, updated_at: saved.updated_at }
+          : project,
+      ),
+    );
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -199,13 +261,14 @@ export default function App() {
         </nav>
         {mode === "viewer" ? (
           <div className="status-strip" aria-label="Graph status">
+            <span>{activeProject?.name ?? projectStatus}</span>
             <span>{graph?.nodes.length ?? 0} nodes</span>
             <span>{graph?.edges.length ?? 0} edges</span>
             <span>Tick {tick} / {maxTick}</span>
           </div>
         ) : (
           <div className="status-strip" aria-label="Builder status">
-            <span>Draft mode</span>
+            <span>{activeProject?.name ?? projectStatus}</span>
             <span>Rete canvas</span>
             <span>Local model</span>
           </div>
@@ -275,7 +338,7 @@ export default function App() {
       {error ? <div className="error-banner">{error}</div> : null}
 
       {mode === "rete" ? (
-        <ReteBuilder />
+        <ReteBuilder projectId={activeProjectId} onSaveDraft={saveCurrentDraft} />
       ) : (
       <>
         <main className="workspace">

@@ -66,8 +66,12 @@ export default function App() {
   }, [version]);
 
   useEffect(() => {
-    void loadGraph();
-  }, [loadGraph]);
+    if (mode === "viewer") {
+      void loadGraph();
+      return;
+    }
+    setError(null);
+  }, [loadGraph, mode]);
 
   const maxTick = run ? Math.max(0, run.horizon - 1) : Math.max(0, horizon - 1);
   const activeIds = useMemo(
@@ -172,32 +176,49 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div>
-          <h1>MacroSim Graph Workbench</h1>
-          <p>Drag the graph, inspect nodes and edges, then play shock propagation tick by tick.</p>
+        <div className="brand-block">
+          <span className="eyebrow">MacroSim Studio</span>
+          <h1>宏观传导建模工作台</h1>
+          <p>用节点、条件和冲击路径编排宏观模型，再切换到仿真视图验证传播链路。</p>
         </div>
-        <div className="controls-row">
+        <nav className="mode-switch" aria-label="Workbench mode">
           <button
             type="button"
-            className={mode === "rete" ? "primary" : ""}
+            className={mode === "rete" ? "active" : ""}
             onClick={() => setMode("rete")}
           >
-            Rete Builder
+            编排
           </button>
           <button
             type="button"
-            className={mode === "viewer" ? "primary" : ""}
+            className={mode === "viewer" ? "active" : ""}
             onClick={() => setMode("viewer")}
           >
-            Graph Viewer
+            仿真
           </button>
-          {mode === "viewer" ? (
-            <>
+        </nav>
+        {mode === "viewer" ? (
+          <div className="status-strip" aria-label="Graph status">
+            <span>{graph?.nodes.length ?? 0} nodes</span>
+            <span>{graph?.edges.length ?? 0} edges</span>
+            <span>Tick {tick} / {maxTick}</span>
+          </div>
+        ) : (
+          <div className="status-strip" aria-label="Builder status">
+            <span>Draft mode</span>
+            <span>Rete canvas</span>
+            <span>Local model</span>
+          </div>
+        )}
+      </header>
+
+      {mode === "viewer" ? (
+        <section className="viewer-command-bar" aria-label="Simulation controls">
           <label>
             Version
             <input value={version} onChange={(event) => setVersion(event.target.value)} />
           </label>
-          <label>
+          <label className="wide-control">
             Shock node
             <select
               value={selectedNodeId}
@@ -234,25 +255,22 @@ export default function App() {
               onChange={(event) => setHorizon(Number(event.target.value))}
             />
           </label>
-          <button type="button" onClick={loadGraph} disabled={loading}>
-            {loading ? "Loading" : "Load graph"}
-          </button>
-          <button type="button" className="primary" onClick={derive} disabled={deriving || !graph}>
-            {deriving ? "Deriving" : "Derive"}
-          </button>
-          <button type="button" onClick={() => setPlaying((current) => !current)} disabled={!run}>
-            {playing ? "Pause" : "Play"}
-          </button>
-          <button type="button" onClick={resetPlayback} disabled={!run}>
-            Reset
-          </button>
-          <div className="tick-pill">
-            Tick {tick} / {maxTick}
+          <div className="command-actions">
+            <button type="button" onClick={loadGraph} disabled={loading}>
+              {loading ? "Loading" : "Load"}
+            </button>
+            <button type="button" className="primary" onClick={derive} disabled={deriving || !graph}>
+              {deriving ? "Deriving" : "Derive"}
+            </button>
+            <button type="button" onClick={() => setPlaying((current) => !current)} disabled={!run}>
+              {playing ? "Pause" : "Play"}
+            </button>
+            <button type="button" onClick={resetPlayback} disabled={!run}>
+              Reset
+            </button>
           </div>
-            </>
-          ) : null}
-        </div>
-      </header>
+        </section>
+      ) : null}
 
       {error ? <div className="error-banner">{error}</div> : null}
 

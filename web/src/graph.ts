@@ -8,6 +8,50 @@ import type {
   VisibleGraph,
 } from "./types";
 
+export interface MacroLane {
+  id: string;
+  label: string;
+  x: number;
+}
+
+export interface GraphPosition {
+  x: number;
+  y: number;
+}
+
+export const MACRO_LANES: MacroLane[] = [
+  { id: "policy", label: "Policy & Liquidity", x: 0 },
+  { id: "credit", label: "Credit & Fiscal", x: 340 },
+  { id: "demand", label: "Demand & Markets", x: 680 },
+  { id: "production", label: "Production", x: 1020 },
+  { id: "prices", label: "Prices & Trade", x: 1360 },
+  { id: "outcome", label: "Macro Outcomes", x: 1700 },
+];
+
+const CATEGORY_TO_LANE: Record<string, string> = {
+  institution: "policy",
+  policy: "policy",
+  monetary: "policy",
+  credit: "credit",
+  fiscal: "credit",
+  consumption: "demand",
+  household: "demand",
+  investment: "demand",
+  market: "demand",
+  industry: "production",
+  industry_chain: "production",
+  enterprise: "production",
+  production: "production",
+  service: "production",
+  electricity: "production",
+  commodity: "prices",
+  price: "prices",
+  trade: "prices",
+  macro: "outcome",
+  meta: "outcome",
+  relation_marker: "outcome",
+};
+
 export function chooseInitialNodeId(graph: GraphDetail): string {
   if (graph.nodes.some((node) => node.id === "central_bank")) {
     return "central_bank";
@@ -53,6 +97,69 @@ export function buildVisibleGraph(
   );
 
   return { nodes, edges };
+}
+
+export function macroLaneForNode(node: GraphNode): MacroLane {
+  const laneId = CATEGORY_TO_LANE[node.category] ?? "outcome";
+  return MACRO_LANES.find((lane) => lane.id === laneId) ?? MACRO_LANES[MACRO_LANES.length - 1];
+}
+
+export function layoutVisibleNodes(nodes: GraphNode[]): Map<string, GraphPosition> {
+  const positions = new Map<string, GraphPosition>();
+  const laneGroups = new Map<string, GraphNode[]>();
+
+  for (const node of nodes) {
+    const lane = macroLaneForNode(node);
+    const group = laneGroups.get(lane.id) ?? [];
+    group.push(node);
+    laneGroups.set(lane.id, group);
+  }
+
+  for (const lane of MACRO_LANES) {
+    const group = (laneGroups.get(lane.id) ?? []).sort(compareNodesForLayout);
+    const laneHeight = Math.max(1, group.length - 1) * 130;
+    const startY = -laneHeight / 2;
+    group.forEach((node, index) => {
+      positions.set(node.id, {
+        x: lane.x,
+        y: startY + index * 130,
+      });
+    });
+  }
+
+  return positions;
+}
+
+function compareNodesForLayout(left: GraphNode, right: GraphNode): number {
+  const priorityDelta = nodePriority(left) - nodePriority(right);
+  if (priorityDelta !== 0) {
+    return priorityDelta;
+  }
+  return left.id.localeCompare(right.id);
+}
+
+function nodePriority(node: GraphNode): number {
+  const id = node.id;
+  const priorities = [
+    "central_bank",
+    "liquidity",
+    "banking_system",
+    "social_financing",
+    "m2",
+    "government_debt",
+    "total_debt_scale",
+    "investment",
+    "consumption",
+    "real_estate_market",
+    "production",
+    "ppi",
+    "cpi",
+    "expenditure_gdp",
+    "stable_growth",
+    "macro_leverage",
+  ];
+  const index = priorities.indexOf(id);
+  return index === -1 ? 100 : index;
 }
 
 export function groupEventsByTick(

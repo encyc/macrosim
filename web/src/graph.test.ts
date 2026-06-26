@@ -4,6 +4,8 @@ import {
   buildVisibleGraph,
   chooseInitialNodeId,
   groupEventsByTick,
+  layoutVisibleNodes,
+  macroLaneForNode,
   responseValueAtTick,
 } from "./graph";
 import type { GraphDetail, SimulationRun } from "./types";
@@ -106,6 +108,32 @@ describe("graph helpers", () => {
     expect(responseValueAtTick(run, "household_consumption", 0)).toBe(3.5);
     expect(responseValueAtTick(run, "household_consumption", 1)).toBe(7);
     expect(responseValueAtTick(run, "missing", 1)).toBe(0);
+  });
+
+  test("macroLaneForNode maps economic categories into transmission lanes", () => {
+    expect(macroLaneForNode(node("central_bank", "央行", "policy")).id).toBe("policy");
+    expect(macroLaneForNode(node("m2", "M2", "monetary")).id).toBe("policy");
+    expect(macroLaneForNode(node("social_financing", "社融", "credit")).id).toBe("credit");
+    expect(macroLaneForNode(node("consumption", "消费", "consumption")).id).toBe("demand");
+    expect(macroLaneForNode(node("ppi", "PPI", "price")).id).toBe("prices");
+    expect(macroLaneForNode(node("gdp", "GDP", "macro")).id).toBe("outcome");
+  });
+
+  test("layoutVisibleNodes places related departments in stable vertical lanes", () => {
+    const positions = layoutVisibleNodes(graph.nodes);
+
+    expect(positions.get("central_bank")?.x).toBeLessThan(
+      positions.get("household_income")?.x ?? 0,
+    );
+    expect(positions.get("household_income")?.x).toBeLessThan(
+      positions.get("enterprise_revenue")?.x ?? 0,
+    );
+    expect(positions.get("household_income")?.x).toBe(
+      positions.get("household_consumption")?.x,
+    );
+    expect(positions.get("household_income")?.y).not.toBe(
+      positions.get("household_consumption")?.y,
+    );
   });
 });
 

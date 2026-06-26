@@ -17,6 +17,8 @@ import {
   graphEdgeById,
   graphNodeById,
   groupEventsByTick,
+  layoutVisibleNodes,
+  MACRO_LANES,
   responseValueAtTick,
 } from "./graph";
 import type { GraphDetail, GraphEdge, GraphNode, PropagationEvent, SimulationRun } from "./types";
@@ -79,6 +81,10 @@ export default function App() {
     () => (graph ? buildVisibleGraph(graph, selectedNodeId, run) : { nodes: [], edges: [] }),
     [graph, selectedNodeId, run],
   );
+  const nodePositions = useMemo(
+    () => layoutVisibleNodes(visibleGraph.nodes),
+    [visibleGraph.nodes],
+  );
 
   useEffect(() => {
     if (!playing) {
@@ -100,7 +106,7 @@ export default function App() {
     () =>
       visibleGraph.nodes.map((node, index) => ({
         id: node.id,
-        position: positionForIndex(index, visibleGraph.nodes.length),
+        position: nodePositions.get(node.id) ?? { x: 0, y: index * 130 },
         data: {
           label: (
             <NodeCard
@@ -114,7 +120,7 @@ export default function App() {
         },
         className: nodeClassName(node, selectedNodeId, activeIds),
       })),
-    [activeIds, run, selectedNodeId, tick, visibleGraph.nodes],
+    [activeIds, nodePositions, run, selectedNodeId, tick, visibleGraph.nodes],
   );
 
   const reactFlowEdges: Edge[] = useMemo(
@@ -232,6 +238,11 @@ export default function App() {
 
       <main className="workspace">
         <section className="canvas-panel">
+          <div className="lane-legend">
+            {MACRO_LANES.map((lane) => (
+              <span key={lane.id}>{lane.label}</span>
+            ))}
+          </div>
           <ReactFlow
             nodes={reactFlowNodes}
             edges={reactFlowEdges}
@@ -434,15 +445,6 @@ function Timeline({
       })}
     </footer>
   );
-}
-
-function positionForIndex(index: number, total: number) {
-  const radius = Math.max(240, total * 20);
-  const angle = (Math.PI * 2 * index) / Math.max(1, total);
-  return {
-    x: Math.cos(angle) * radius + radius,
-    y: Math.sin(angle) * radius + radius,
-  };
 }
 
 function nodeClassName(node: GraphNode, shockNodeId: string, activeIds: ReturnType<typeof activeIdsForTick>) {

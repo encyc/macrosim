@@ -7,3 +7,4 @@ data/warehouse/*.duckdb
 data/warehouse/*.wal
 
 .codegraph/
+.superpowers/

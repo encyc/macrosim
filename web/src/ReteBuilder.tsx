@@ -134,8 +134,13 @@ type Schemes = GetSchemes<
 
 type AreaExtra = ReactPresets.classic.ReactArea2D<Schemes>;
 
+type TypedMacroNode = ClassicPreset.Node & {
+  macroType?: string;
+};
+
 function createMacroNode(label: string, nodeType: string, role?: string) {
-  const node = new ClassicPreset.Node(label);
+  const node = new ClassicPreset.Node(label) as TypedMacroNode;
+  node.macroType = nodeType;
   node.addInput("input", new ClassicPreset.Input(socket, "in", true));
   node.addOutput("output", new ClassicPreset.Output(socket, "out", true));
   node.addControl(
@@ -153,6 +158,88 @@ function createMacroNode(label: string, nodeType: string, role?: string) {
     );
   }
   return node;
+}
+
+function StyledMacroNode(props: Parameters<typeof ReactPresets.classic.Node<Schemes>>[0]) {
+  const macroType = (props.data as TypedMacroNode).macroType ?? "variable";
+  const inputs = Object.entries(props.data.inputs).sort(compareIndexedEntries);
+  const outputs = Object.entries(props.data.outputs).sort(compareIndexedEntries);
+  const controls = Object.entries(props.data.controls).sort(compareIndexedEntries);
+
+  return (
+    <div
+      className={`macro-rete-node macro-rete-${macroType}`}
+      data-testid="node"
+    >
+      <div className="title" data-testid="title">
+        {props.data.label}
+      </div>
+      {outputs.map(([key, output]) =>
+        output ? (
+          <div className="output" key={key} data-testid={`output-${key}`}>
+            <div className="output-title" data-testid="output-title">
+              {output.label}
+            </div>
+            <ReactPresets.classic.RefSocket
+              name="output-socket"
+              side="output"
+              socketKey={key}
+              nodeId={props.data.id}
+              emit={props.emit}
+              payload={output.socket}
+              data-testid="output-socket"
+            />
+          </div>
+        ) : null,
+      )}
+      {controls.map(([key, control]) =>
+        control ? (
+          <ReactPresets.classic.RefControl
+            key={key}
+            name="control"
+            emit={props.emit}
+            payload={control}
+            data-testid={`control-${key}`}
+          />
+        ) : null,
+      )}
+      {inputs.map(([key, input]) =>
+        input ? (
+          <div className="input" key={key} data-testid={`input-${key}`}>
+            <ReactPresets.classic.RefSocket
+              name="input-socket"
+              side="input"
+              socketKey={key}
+              nodeId={props.data.id}
+              emit={props.emit}
+              payload={input.socket}
+              data-testid="input-socket"
+            />
+            {!input.control || !input.showControl ? (
+              <div className="input-title" data-testid="input-title">
+                {input.label}
+              </div>
+            ) : null}
+            {input.control && input.showControl ? (
+              <ReactPresets.classic.RefControl
+                name="input-control"
+                emit={props.emit}
+                payload={input.control}
+                data-testid="input-control"
+              />
+            ) : null}
+          </div>
+        ) : null,
+      )}
+    </div>
+  );
+}
+
+function compareIndexedEntries(
+  left: [string, { index?: number } | undefined],
+  right: [string, { index?: number } | undefined],
+) {
+  return (left[1]?.index ?? 0) - (right[1]?.index ?? 0);
 }
 
 function defaultRoleForType(nodeType: string) {
@@ -188,7 +275,13 @@ export default function ReteBuilder({
       const connection = new ConnectionPlugin<Schemes, AreaExtra>();
       const render = new ReactPlugin<Schemes, AreaExtra>({ createRoot });
 
-      render.addPreset(ReactPresets.classic.setup());
+      render.addPreset(
+        ReactPresets.classic.setup({
+          customize: {
+            node: () => StyledMacroNode,
+          },
+        }),
+      );
       connection.addPreset(ConnectionPresets.classic.setup());
 
       editor.use(area);

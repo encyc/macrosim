@@ -643,15 +643,126 @@ button.primary:hover:not(:disabled) {
   box-shadow: var(--shadow);
 }
 
-.rete-builder-canvas :where(.title) {
-  color: var(--ink);
-  font-weight: 900;
+.macro-rete-node {
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  box-shadow: var(--shadow);
+  box-sizing: border-box;
+  color: #ffffff;
+  cursor: pointer;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  line-height: initial;
+  min-height: 108px;
+  padding-bottom: 6px;
+  position: relative;
+  user-select: none;
+  width: 180px;
 }
 
-.rete-builder-canvas :where(input) {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 6px 8px;
+.macro-rete-node::before {
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 5px;
+  pointer-events: none;
+  position: absolute;
+  right: 8px;
+  top: 7px;
+}
+
+.macro-rete-variable {
+  background: linear-gradient(180deg, #0f766e 0%, #115e59 100%);
+  border-color: #99f6e4;
+  border-radius: 8px;
+}
+
+.macro-rete-variable::before {
+  content: "VAR";
+}
+
+.macro-rete-transform {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #bfdbfe;
+  border-radius: 18px 8px 18px 8px;
+}
+
+.macro-rete-transform::before {
+  content: "FUNC";
+}
+
+.macro-rete-condition {
+  background: linear-gradient(180deg, #b7791f 0%, #92400e 100%);
+  border-color: #fde68a;
+  border-radius: 10px;
+  border-style: dashed;
+  clip-path: polygon(10% 0, 90% 0, 100% 50%, 90% 100%, 10% 100%, 0 50%);
+}
+
+.macro-rete-condition::before {
+  content: "COND";
+}
+
+.macro-rete-node .title {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 900;
+  padding: 8px 48px 8px 8px;
+}
+
+.macro-rete-node .output {
+  text-align: right;
+}
+
+.macro-rete-node .input {
+  text-align: left;
+}
+
+.macro-rete-node .output-socket {
+  display: inline-block;
+  margin-right: -18px;
+  text-align: right;
+}
+
+.macro-rete-node .input-socket {
+  display: inline-block;
+  margin-left: -18px;
+  text-align: left;
+}
+
+.macro-rete-node .input-title,
+.macro-rete-node .output-title {
+  color: #ffffff;
+  display: inline-block;
+  font-size: 14px;
+  line-height: 24px;
+  margin: 6px;
+  vertical-align: middle;
+}
+
+.macro-rete-node .control {
+  display: block;
+  padding: 6px 18px;
+}
+
+.macro-rete-node .input-control {
+  display: inline-block;
+  vertical-align: middle;
+  width: calc(100% - 36px);
+  z-index: 1;
+}
+
+.macro-rete-node input {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  box-sizing: border-box;
+  color: #111827;
+  font-size: 12px;
+  padding: 4px 7px;
+  width: 100%;
 }
 
 .readiness-list {
